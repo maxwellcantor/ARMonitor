@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connections PT — AR Health Monitor</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2530;--muted:#697586;--line:#e3e8ee;--green:#0f9d58;--amber:#d98a00;--red:#d23b3b;--accent:#2563a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+header.top h1{font-size:21px;margin:0 0 3px;letter-spacing:-.2px}header.top .sub{color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 26px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px 16px}
+.kpi .label{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+.kpi .val{font-size:25px;font-weight:650;margin-top:5px;letter-spacing:-.5px}.kpi .note{font-size:11.5px;color:var(--muted);margin-top:3px}
+.section-title{font-size:15px;font-weight:650;margin:30px 0 12px;letter-spacing:-.2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.filters{display:flex;gap:6px}.filters button{border:1px solid var(--line);background:var(--card);color:var(--muted);padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12.5px;font-weight:600}
+.filters button.active{background:var(--ink);color:#fff;border-color:var(--ink)}.search{margin-left:auto}
+.search input{border:1px solid var(--line);border-radius:7px;padding:7px 11px;font-size:13px;width:220px;background:var(--card)}
+.tablecard{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 12px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:center;width:46px}th:nth-child(2),td:nth-child(2){text-align:left}
+thead th{background:#fbfcfd;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px;font-weight:600;cursor:pointer;border-bottom:1px solid var(--line);user-select:none}
+thead th:hover{color:var(--ink)}thead th .arr{opacity:.5;font-size:10px}
+tbody tr{border-bottom:1px solid var(--line)}tbody tr:last-child{border-bottom:none}tbody tr:hover{background:#fbfcfd}
+tbody tr.totalrow{background:#f0f4f9;border-bottom:2px solid #d3dde8}tbody tr.totalrow:hover{background:#f0f4f9}
+tbody tr.totalrow td{font-weight:700;padding-top:11px;padding-bottom:11px}tbody tr.totalrow .tlabel{color:var(--ink)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%}
+.dot.green{background:var(--green)}.dot.yellow{background:var(--amber)}.dot.red{background:var(--red)}.dot.nobase{background:#c2cad3}
+.pname{color:var(--accent);cursor:pointer;font-weight:600}.pname:hover{text-decoration:underline}
+.delta-up{color:var(--red);font-weight:600}.delta-flat{color:var(--muted)}.delta-down{color:var(--green);font-weight:600}
+.muted{color:var(--muted)}.lowbal{font-size:10.5px;color:var(--muted);font-style:italic}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+#trendPanel{margin-top:16px;display:none}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.panelhead h3{margin:0;font-size:16px}.panelhead .x{cursor:pointer;color:var(--muted);font-size:20px;line-height:1;border:none;background:none}
+.panelmeta{color:var(--muted);font-size:12.5px;margin-bottom:16px}
+.chartgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.chartbox h4{font-size:12.5px;color:var(--muted);font-weight:600;margin:0 0 8px;text-transform:uppercase;letter-spacing:.3px}
+.chartwrap{position:relative;height:230px}.chartwrap.tall{height:250px}
+.nochart{color:var(--muted);font-size:12.5px;font-style:italic;padding:30px 0;text-align:center}
+.practice-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.legend-note{font-size:11.5px;color:var(--muted);margin-top:6px}
+.glossary{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 22px}
+.glossary dl{display:grid;grid-template-columns:200px 1fr;gap:0;margin:0}
+.glossary dt{font-weight:650;padding:13px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.glossary dd{margin:0;padding:13px 0 13px 18px;border-bottom:1px solid var(--line);color:#3a4654;font-size:13.5px}
+.glossary dl>div{display:contents}.glossary dl>div:last-child dt,.glossary dl>div:last-child dd{border-bottom:none}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.chartgrid,.practice-grid{grid-template-columns:1fr}.search{margin-left:0}.glossary dl{grid-template-columns:1fr}.glossary dt{border-bottom:none;padding-bottom:0}.glossary dd{padding-left:0}}
+</style></head><body><div class="wrap">
+<header class="top"><h1>AR Health Monitor</h1>
+<div class="sub">Connections Physical Therapy · 25 clinics, MA/RI · snapshot <span id="snapMonth"></span> · status benchmarked against each payer's own history (Jan 2025–present)</div></header>
+<div class="kpis" id="kpis"></div>
+<div class="section-title">Payer Status</div>
+<div class="controls"><div class="filters" id="filters">
+<button data-f="all" class="active">All</button><button data-f="red">🔴 Attention</button><button data-f="yellow">🟡 Watch</button><button data-f="good">🟢 Good</button></div>
+<div class="search"><input id="search" placeholder="Search payer…"></div></div>
+<div class="tablecard"><table><thead><tr id="theadrow"></tr></thead><tbody id="tbody"></tbody></table></div>
+<div id="trendPanel"><div class="card"><div class="panelhead"><h3 id="panelName"></h3><button class="x" onclick="closePanel()">×</button></div>
+<div class="panelmeta" id="panelMeta"></div><div class="chartgrid">
+<div class="chartbox"><h4>Payment / visit &amp; collection rate — quarterly</h4><div class="chartwrap"><canvas id="cQuarterly"></canvas></div><div id="qNote"></div></div>
+<div class="chartbox"><h4>AR balance &amp; % over 90 — monthly</h4><div class="chartwrap"><canvas id="cMonthly"></canvas></div><div class="legend-note" id="mNote"></div></div></div>
+<div class="chartbox" style="margin-top:20px"><h4>Aging composition over time — share of balance by bucket</h4><div class="chartwrap tall"><canvas id="cAging"></canvas></div></div></div></div>
+<div class="section-title">Where the AR Sits</div>
+<div class="card"><div class="chartbox"><h4>Each payer's share of total outstanding AR</h4><div class="chartwrap" style="height:360px"><canvas id="cConc"></canvas></div></div></div>
+<div class="section-title">Practice AR Trends</div>
+<div class="practice-grid">
+<div class="chartbox"><h4>Total AR balance (year over year)</h4><div class="chartwrap"><canvas id="cPBal"></canvas></div></div>
+<div class="chartbox"><h4>AR days outstanding</h4><div class="chartwrap"><canvas id="cPDays"></canvas></div><div class="legend-note" id="daysNote"></div></div>
+<div class="chartbox"><h4>% of AR over 90 days (year over year)</h4><div class="chartwrap"><canvas id="cP90"></canvas></div></div>
+<div class="chartbox"><h4>% of AR over 180 days (year over year)</h4><div class="chartwrap"><canvas id="cP180"></canvas></div></div></div>
+<div class="section-title">How to Read This</div><div class="glossary"><dl id="glossary"></dl></div>
+</div><script>
+const DATA=__DATA__;let charts={};
+const fmtK=v=>'$'+Math.round(v/1000).toLocaleString()+'K';const fmtFull=v=>'$'+Math.round(v).toLocaleString();
+const monthLabel=p=>{const[y,m]=p.split('.');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]+' '+y.slice(2);};
+const niceName={'ALLWAYSMGB':'Allways / MGB','AMERIGROUPWELLPOINTUNICARE':'Amerigroup / Wellpoint','BMCWELLSENSE':'BMC / WellSense','GEHAGHI':'GEHA / GHI','HARV PILG':'Harvard Pilgrim','HEALTH NE':'Health New England','MA HEALTH':'MassHealth','PERFORMAXMERITAIN':'Performax / Meritain','CHAMPVA (paper claims)':'ChampVA'};
+const disp=n=>niceName[n]||n;
+(function(){const pr=DATA.practice[DATA.practice.length-1];const days=DATA.ar_days.length?DATA.ar_days[DATA.ar_days.length-1].ar_days:null;
+const cards=[['Total AR',fmtK(pr.balance),'billed at charge rates'],['% over 90',pr.pct_over90.toFixed(1)+'%','practice-wide'],['% over 180',pr.pct_over180.toFixed(1)+'%','practice-wide'],['Gross AR days',days!=null?days.toFixed(0)+' days':'—','internal benchmark '+DATA.meta.ar_days_benchmark]];
+document.getElementById('kpis').innerHTML=cards.map(c=>`<div class="kpi"><div class="label">${c[0]}</div><div class="val">${c[1]}</div><div class="note">${c[2]}</div></div>`).join('');
+document.getElementById('snapMonth').textContent=monthLabel(DATA.meta.latest);})();
+const COLS=[{k:'status',t:''},{k:'name',t:'Payer'},{k:'balance',t:'Balance'},{k:'pct_0_30',t:'0–30'},{k:'pct_31_60',t:'31–60'},{k:'pct_61_90',t:'61–90'},{k:'pct_over90',t:'90+'},{k:'pct_over180',t:'180+'},{k:'delta',t:'90+ vs. historical typical'},{k:'yield',t:'Yield'}];
+let sortKey='balance',sortDir=-1,filter='all',search='';const dotClass={red:'red',yellow:'yellow',good:'green',nobase:'nobase'};
+document.getElementById('theadrow').innerHTML=COLS.map(c=>`<th data-k="${c.k}">${c.t}<span class="arr"></span></th>`).join('');
+document.querySelectorAll('#theadrow th').forEach(th=>{th.onclick=()=>{const k=th.dataset.k;if(k==='status')return;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=(k==='name')?1:-1;}render();};});
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.f;render();});
+document.getElementById('search').oninput=e=>{search=e.target.value.toLowerCase();render();};
+function deltaCell(p){if(p.base90==null)return '<span class="muted">no baseline</span>';if(p.balance<DATA.meta.floor)return '<span class="lowbal">low balance</span>';const d=p.pct_over90-p.base90;const cls=d>3?'delta-up':(d<-1?'delta-down':'delta-flat');return `<span class="${cls}">${d>=0?'+':''}${d.toFixed(1)} pt</span> <span class="muted">(typ ${p.base90.toFixed(1)}%)</span>`;}
+function totalRow(){const t=DATA.total;const d=t.pct_over90-t.base90;const cls=d>3?'delta-up':(d<-1?'delta-down':'delta-flat');
+return `<tr class="totalrow"><td><span class="dot ${dotClass[t.status]}"></span></td><td class="tlabel">TOTAL AR · all payers</td><td>${fmtFull(t.balance)}</td><td>${t.pct_0_30.toFixed(0)}%</td><td>${t.pct_31_60.toFixed(0)}%</td><td>${t.pct_61_90.toFixed(0)}%</td><td>${t.pct_over90.toFixed(1)}%</td><td>${t.pct_over180.toFixed(1)}%</td><td><span class="${cls}">${d>=0?'+':''}${d.toFixed(1)} pt</span> <span class="muted">(typ ${t.base90.toFixed(1)}%)</span></td><td>${t.yield.toFixed(0)}%</td></tr>`;}
+function render(){let rows=DATA.payers.slice();if(filter!=='all')rows=rows.filter(p=>p.status===filter);if(search)rows=rows.filter(p=>disp(p.name).toLowerCase().includes(search)||p.name.toLowerCase().includes(search));
+rows.sort((a,b)=>{let av,bv;if(sortKey==='delta'){av=(a.base90==null?-99:a.pct_over90-a.base90);bv=(b.base90==null?-99:b.pct_over90-b.base90);}else if(sortKey==='name'){av=disp(a.name).toLowerCase();bv=disp(b.name).toLowerCase();return av<bv?-sortDir:av>bv?sortDir:0;}else if(sortKey==='yield'){av=a.yield==null?-1:a.yield;bv=b.yield==null?-1:b.yield;}else{av=a[sortKey];bv=b[sortKey];}return(av-bv)*sortDir;});
+document.querySelectorAll('#theadrow th').forEach(th=>{const s=th.querySelector('.arr');s.textContent=th.dataset.k===sortKey?(sortDir<0?'▼':'▲'):'';});
+document.getElementById('tbody').innerHTML=totalRow()+rows.map(p=>{const y=p.yield==null?'<span class="muted">—</span>':p.yield.toFixed(0)+'%';
+return `<tr><td><span class="dot ${dotClass[p.status]}" title="${p.status}"></span></td><td><span class="pname" onclick="openPanel('${p.name.replace(/'/g,"\\'")}')">${disp(p.name)}</span></td><td>${fmtFull(p.balance)}</td><td>${p.pct_0_30.toFixed(0)}%</td><td>${p.pct_31_60.toFixed(0)}%</td><td>${p.pct_61_90.toFixed(0)}%</td><td>${p.pct_over90.toFixed(1)}%</td><td>${p.pct_over180.toFixed(1)}%</td><td>${deltaCell(p)}</td><td>${y}</td></tr>`;}).join('');}
+render();
+function destroy(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function chOpts(axes){const sc={};for(const k in axes){const a=axes[k];sc[k]={position:a.right?'right':'left',grid:{drawOnChartArea:!a.right},title:{display:true,text:a.title,font:{size:10}},ticks:{font:{size:10},callback:a.fmt?function(v){return a.fmt(v);}:undefined},max:a.max,min:a.min};}return{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:11,font:{size:10.5}}}},scales:sc};}
+function openPanel(name){const p=DATA.payers.find(x=>x.name===name);document.getElementById('panelName').textContent=disp(name);
+const ymeta=p.yield!=null?` · 2025 yield ${p.yield.toFixed(0)}%`:'';document.getElementById('panelMeta').innerHTML=`Balance ${fmtFull(p.balance)} · ${p.pct_over90.toFixed(1)}% over 90 (own typical ${p.base90!=null?p.base90.toFixed(1)+'%':'n/a'})${ymeta}`;
+document.getElementById('trendPanel').style.display='block';
+destroy('cQuarterly');const q=DATA.quarterly[name];
+if(q&&q.length){document.getElementById('qNote').innerHTML='';charts['cQuarterly']=new Chart(document.getElementById('cQuarterly'),{data:{labels:q.map(d=>d.q.replace(' ',"'").replace('20','')),datasets:[{type:'bar',label:'$/visit',data:q.map(d=>d.ppv),yAxisID:'y',backgroundColor:'#9db8d6',order:2},{type:'line',label:'Collection %',data:q.map(d=>d.coll),yAxisID:'y1',borderColor:'#d98a00',backgroundColor:'#d98a00',tension:.3,order:1}]},options:chOpts({y:{title:'$ / visit',fmt:v=>'$'+v},y1:{title:'Collection %',fmt:v=>v+'%',max:100,right:true}})});}
+else{document.getElementById('qNote').innerHTML='<div class="nochart">No adjudicated-claims history mapped for this payer.</div>';}
+destroy('cMonthly');const h=DATA.ar_history[name],labels=h.map(d=>monthLabel(d.period)),baseline=p.base90;
+const ds=[{type:'bar',label:'AR balance',data:h.map(d=>d.balance),yAxisID:'y',backgroundColor:'#cdd9e8',order:3},{type:'line',label:'% over 90',data:h.map(d=>d.pct_over90),yAxisID:'y1',borderColor:'#2563a8',backgroundColor:'#2563a8',tension:.25,pointRadius:2,order:1}];
+if(baseline!=null)ds.push({type:'line',label:'own typical',data:h.map(()=>baseline),yAxisID:'y1',borderColor:'#0f9d58',borderDash:[5,4],pointRadius:0,borderWidth:1.5,order:2});
+charts['cMonthly']=new Chart(document.getElementById('cMonthly'),{data:{labels,datasets:ds},options:chOpts({y:{title:'AR balance',fmt:v=>fmtK(v)},y1:{title:'% over 90',fmt:v=>v+'%',right:true,min:0}})});
+document.getElementById('mNote').innerHTML=baseline!=null?'Green dashed line = this payer\u2019s Jan 2025\u2013present average % over 90.':'';
+destroy('cAging');const bands=h.map(d=>{const b=d.balance||1;return{p030:d.b0/b*100,p3160:d.b1/b*100,p6190:d.b2/b*100,p90180:(d.over90-d.over180)/b*100,p180:d.over180/b*100};});
+const mk=(lab,key,col)=>({label:lab,data:bands.map(x=>x[key]),backgroundColor:col,borderWidth:0,fill:true,tension:.2,pointRadius:0,stack:'s'});
+charts['cAging']=new Chart(document.getElementById('cAging'),{type:'line',data:{labels,datasets:[mk('0–30','p030','#0f9d58'),mk('31–60','p3160','#9ccb6a'),mk('61–90','p6190','#f0c419'),mk('91–180','p90180','#e8853a'),mk('180+','p180','#d23b3b')]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{boxWidth:11,font:{size:10.5}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(0)+'%'}}},scales:{y:{stacked:true,max:100,min:0,ticks:{font:{size:10},callback:v=>v+'%'}},x:{stacked:true,ticks:{font:{size:9},maxTicksLimit:12}}}}});
+document.getElementById('trendPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function closePanel(){document.getElementById('trendPanel').style.display='none';}
+(function(){const c=DATA.concentration.payers.filter(x=>x.balance>0);const top=c.slice(0,14);const rest=c.slice(14);
+const labels=top.map(x=>disp(x.name));const vals=top.map(x=>x.balance);if(rest.length){labels.push('All others ('+rest.length+')');vals.push(rest.reduce((s,x)=>s+x.balance,0));}
+const shares=vals.map(v=>v/DATA.concentration.total*100);
+const pctLabels={id:'pctLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;const meta=chart.getDatasetMeta(0);ctx.save();ctx.font='600 11px -apple-system,sans-serif';ctx.fillStyle='#3a4654';ctx.textBaseline='middle';meta.data.forEach((bar,i)=>{ctx.fillText(shares[i].toFixed(1)+'%',bar.x+6,bar.y);});ctx.restore();}};
+new Chart(document.getElementById('cConc'),{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:'#2563a8',borderRadius:3}]},plugins:[pctLabels],options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,layout:{padding:{right:46}},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmtFull(c.parsed.x)+'  ('+shares[c.dataIndex].toFixed(1)+'% of total)'}}},scales:{x:{ticks:{font:{size:10},callback:v=>fmtK(v)}},y:{ticks:{font:{size:11}}}}}});})();
+function yoy(field){const by={};DATA.practice.forEach(d=>{const[y,m]=d.period.split('.');(by[y]=by[y]||Array(12).fill(null))[+m-1]=d[field];});return by;}
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const yrColor={'2023':'#c2cad3','2024':'#9db8d6','2025':'#2563a8','2026':'#d23b3b'};
+function practiceChart(canvas,field,fmt,pct){const by=yoy(field);const years=Object.keys(by).filter(y=>y>='2024').sort();new Chart(document.getElementById(canvas),{type:'line',data:{labels:MO,datasets:years.map(y=>({label:y,data:by[y],borderColor:yrColor[y]||'#888',backgroundColor:yrColor[y]||'#888',tension:.25,pointRadius:2,spanGaps:true}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:11,font:{size:10.5}}}},scales:{y:{ticks:{font:{size:10},callback:v=>fmt(v)},min:pct?0:undefined}}}});}
+practiceChart('cPBal','balance',v=>fmtK(v),false);practiceChart('cP90','pct_over90',v=>v+'%',true);practiceChart('cP180','pct_over180',v=>v+'%',true);
+(function(){const d=DATA.ar_days,bm=DATA.meta.ar_days_benchmark;new Chart(document.getElementById('cPDays'),{type:'line',data:{labels:d.map(x=>monthLabel(x.period)),datasets:[{label:'Gross AR days',data:d.map(x=>x.ar_days),borderColor:'#2563a8',backgroundColor:'#2563a8',tension:.25,pointRadius:2},{label:'internal benchmark '+bm,data:d.map(()=>bm),borderColor:'#0f9d58',borderDash:[5,4],pointRadius:0,borderWidth:1.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:11,font:{size:10.5}}}},scales:{y:{min:0,ticks:{font:{size:10},callback:v=>v+'d'}},x:{ticks:{font:{size:9},maxTicksLimit:12}}}}});
+document.getElementById('daysNote').innerHTML='Gross (charge-basis) AR days. Internal benchmark = '+bm+'-day trailing average. Recent months without their own charge report carry forward the last actual daily rate.';})();
+const GLOSS=[['AR Balance','Total dollars a payer still owes us as of this month\u2019s snapshot, before contractual write-offs. The sum of all aging buckets.'],['Yield','Of every $1.00 we bill at charge rates, how much we actually collect after write-offs, from adjudicated 2025 claims. 47% = $0.47 collected per dollar billed.'],['Own typical (baseline)','Each payer\u2019s own average % over 90 from January 2025 to last month — the line we measure today\u2019s number against.'],['Status light','\uD83D\uDFE2 within 3 points of the payer\u2019s own typical · \uD83D\uDFE1 3–8 points above · \uD83D\uDD34 more than 8 points above (or over-180 climbing fast). Payers under $10K aren\u2019t flagged on swings — too small to matter.'],['90+ vs. historical typical','How far this payer\u2019s current % over 90 sits above (+) or below (–) its own Jan 2025–present average.'],['CMS 1500 split','Paper-form AR is broken into Workers Comp (WC paper + WC carriers), Auto, and Paper Claims (the remaining general paper).'],['Snapshot month','Each AR pull is run on the 1st and shown for the month it represents (the prior month\u2019s close).'],['$/visit','Average dollars collected per visit on adjudicated claims that quarter.'],['Collection rate','Payments ÷ charges on adjudicated claims that quarter — the quarterly cousin of yield.'],['Gross AR days','Total unpaid AR ÷ average daily charges. \u201CHow many days of billing is sitting unpaid,\u201D on a charge-rate basis.']];
+document.getElementById('glossary').innerHTML=GLOSS.map(g=>`<div><dt>${g[0]}</dt><dd>${g[1]}</dd></div>`).join('');
+</script></body></html>
